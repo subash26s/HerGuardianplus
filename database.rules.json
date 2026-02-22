@@ -1,0 +1,40 @@
+{
+    "rules": {
+        "users": {
+            "$uid": {
+                ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'police')",
+                ".write": "auth != null && auth.uid == $uid"
+            }
+        },
+        "guardians": {
+            "$email": {
+                ".read": "auth != null",
+                ".write": "auth != null"
+            }
+        },
+        "emergencies": {
+            ".read": "auth != null",
+            "$eventId": {
+                ".write": "auth != null && (data.exists() || root.child('users').child(auth.uid).child('role').val() == 'user')"
+            }
+        },
+        "liveLocation": {
+            ".read": "auth != null",
+            "$eventId": {
+                ".write": "auth != null"
+            }
+        },
+        "eventTimeline": {
+            ".read": "auth != null",
+            "$eventId": {
+                ".write": "auth != null"
+            }
+        },
+        "regionIncidents": {
+            "$regionId": {
+                ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'police'",
+                ".write": "auth != null"
+            }
+        }
+    }
+}

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HerGuardian+ Incident Report Generator — Professional documentation suite.">
+    <title>Reports | HerGuardian+</title>
+    <link rel="stylesheet" href="css/theme.css?v=2">
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #050810;
+        }
+
+        .spa-layout {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(10, 15, 30, 0.98);
+            border-right: 1px solid rgba(0, 224, 198, 0.2);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sidebar-brand .badge {
+            background: rgba(124, 77, 255, 0.2);
+            color: var(--purple);
+            border: 1px solid var(--border-purple);
+            font-size: 0.7rem;
+            width: fit-content;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav li {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            text-decoration: none;
+        }
+
+        .sidebar-nav li:hover,
+        .sidebar-nav li.active {
+            background: rgba(0, 224, 198, 0.1);
+            color: var(--teal);
+            border-left: 3px solid var(--teal);
+        }
+
+        .sidebar-nav li a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .main-area {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .report-preview {
+            background: #fff;
+            color: #000;
+            padding: 3rem;
+            border-radius: 4px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            margin: 0 auto;
+            min-height: 1000px;
+            display: none;
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 5rem 0;
+        }
+
+        @media print {
+
+            .spa-layout>aside,
+            .no-print {
+                display: none !important;
+            }
+
+            .main-area {
+                padding: 0;
+            }
+
+            .report-preview {
+                display: block !important;
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spa-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">HerGuardian+ <span class="badge">POLICE COMMAND</span></div>
+            <ul class="sidebar-nav">
+                <li><a href="police-overview.html">📊 Overview</a></li>
+                <li><a href="police-live-case.html">🚨 Live Cases</a></li>
+                <li><a href="police-monitoring.html">🗺️ Tactical Map</a></li>
+                <li><a href="police-infrastructure.html">🏢 Infrastructure</a></li>
+                <li class="active"><a href="police-reports.html">📄 Reports</a></li>
+                <li><a href="police-history.html">📜 History</a></li>
+                <li style="margin-top: auto;"><a href="#" onclick="window.logout()">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-area">
+            <div class="no-print"
+                style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                <h2>Professional Incident Reporting</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="window.print()" id="print-btn"
+                        style="display: none;">Print Official Report</button>
+                    <button class="btn btn-primary" onclick="loadLatestCase()">Load Latest Case</button>
+                </div>
+            </div>
+
+            <div id="no-case-selected" class="no-data no-print">
+                <div style="font-size: 4rem;">📁</div>
+                <h3>No Case Selected</h3>
+                <p>Select a resolved case from the history or an active one to generate a formal PDF report.</p>
+            </div>
+
+            <!-- Report Template -->
+            <div id="report-body" class="report-preview">
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 30px;">
+                    <div>
+                        <h1 style="margin: 0; font-size: 1.8rem;">INCIDENT REPORT</h1>
+                        <p style="margin: 0; color: #666;">Case File: <span id="rep-id">--</span></p>
+                    </div>
+                    <div style="text-align: right;"><strong>HerGuardian+ Safety Network</strong><br><span
+                            id="rep-date">--</span></div>
+                </div>
+
+                <h3 style="background: #f4f4f4; padding: 5px 10px; border-left: 5px solid #000;">1. SUBJECT INFORMATION
+                </h3>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd; width: 30%;"><strong>Full Name:</strong></td>
+                        <td style="padding: 10px; border: 1px solid #ddd;" id="rep-name">--</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd;"><strong>Alert Origin:</strong></td>
+                        <td style="padding: 10px; border: 1px solid #ddd;" id="rep-region">--</td>
+                    </tr>
+                </table>
+
+                <h3 style="background: #f4f4f4; padding: 5px 10px; border-left: 5px solid #000;">2. RISK ASSESSMENT DATA
+                </h3>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd; width: 30%;"><strong>Peak Risk Level:</strong>
+                        </td>
+                        <td style="padding: 10px; border: 1px solid #ddd; color: red; font-weight: bold;" id="rep-peak">
+                            CRITICAL</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd;"><strong>Duration:</strong></td>
+                        <td style="padding: 10px; border: 1px solid #ddd;" id="rep-duration">--</td>
+                    </tr>
+                </table>
+
+                <h3 style="background: #f4f4f4; padding: 5px 10px; border-left: 5px solid #000;">3. SYSTEM AUDIT TRAIL
+                </h3>
+                <ul id="rep-timeline" style="margin-left: 20px; color: #333; line-height: 1.8;">
+                    <li>[00:00:00] - SOS Triggered via Mobile Application</li>
+                    <li>[00:00:05] - Police Command alerted, Region: Bangalore North</li>
+                    <li>[00:01:22] - Live telemetry stream established</li>
+                </ul>
+
+                <h3 style="background: #f4f4f4; padding: 5px 10px; border-left: 5px solid #000;">4. COORDINATE LOG</h3>
+                <div id="rep-coords"
+                    style="font-family: monospace; font-size: 0.8rem; background: #eee; padding: 15px; border: 1px dashed #666; max-height: 200px; overflow: hidden;">
+                    --</div>
+
+                <div style="margin-top: 100px; display: flex; justify-content: space-between;">
+                    <div style="width: 250px; border-top: 1px solid #000; text-align: center; padding-top: 5px;">
+                        Dispatch Officer Signature</div>
+                    <div style="width: 250px; border-top: 1px solid #000; text-align: center; padding-top: 5px;">
+                        Validated By HerGuardian AI</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { logoutUser, checkAuth, getCurrentUser } from './js/auth.js';
+        import { getData } from './js/localRTDB.js';
+        window.logout = logoutUser;
+
+        // Auth guard
+        const _user = getCurrentUser();
+        if (!_user || _user.role !== 'police') {
+            window.location.replace('login.html');
+        }
+
+        window.loadLatestCase = function () {
+            const data = getData();
+            const cases = Object.values(data.emergencies);
+            if (cases.length === 0) {
+                alert("No cases found in database.");
+                return;
+            }
+
+            const c = cases[cases.length - 1];
+            document.getElementById('no-case-selected').style.display = 'none';
+            document.getElementById('report-body').style.display = 'block';
+            document.getElementById('print-btn').style.display = 'block';
+
+            document.getElementById('rep-id').innerText = c.id;
+            document.getElementById('rep-name').innerText = c.userName;
+            document.getElementById('rep-date').innerText = new Date(c.timestamp || Date.now()).toLocaleString();
+            document.getElementById('rep-duration').innerText = c.resolvedAt
+                ? Math.round((c.resolvedAt - c.timestamp) / 60000) + ' min'
+                : '(Active / Ongoing)';
+            document.getElementById('rep-region').innerText = c.location
+                ? `Lat: ${c.location.lat?.toFixed(5)}, Lng: ${c.location.lng?.toFixed(5)}`
+                : 'GPS Data Unavailable';
+            document.getElementById('rep-coords').innerText = c.location
+                ? `Lat: ${c.location.lat}, Lng: ${c.location.lng}\nTimestamp: ${new Date(c.timestamp).toISOString()}`
+                : '--';
+
+            // Timeline
+            const tl = document.getElementById('rep-timeline');
+            tl.innerHTML = '';
+            const events = data.timeline.filter(e => e.emergencyId === c.id);
+            if (events.length > 0) {
+                events.forEach(ev => {
+                    const li = document.createElement('li');
+                    li.innerText = `[${new Date(ev.timestamp).toLocaleTimeString()}] ${ev.event}: ${ev.details}`;
+                    tl.appendChild(li);
+                });
+            } else {
+                tl.innerHTML = '<li>Automatic logging active. No critical breaches recorded.</li>';
+            }
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,16 @@
+{
+    "name": "herguardian-plus",
+    "version": "1.0.0",
+    "description": "Real-Time Women Safety Ecosystem",
+    "main": "index.html",
+    "scripts": {
+        "start": "npx serve .",
+        "dev": "npx serve ."
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "serve": "^14.2.4"
+    }
+}

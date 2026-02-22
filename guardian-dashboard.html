@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HerGuardian+ Guardian Dashboard — Live victim tracking and incident timeline.">
+    <title>Guardian Portal | HerGuardian+</title>
+    <link rel="stylesheet" href="css/theme.css?v=2">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #050810;
+        }
+
+        .spa-layout {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(13, 11, 30, 0.98);
+            border-right: 1px solid rgba(0, 224, 198, 0.2);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-profile {
+            padding: 1rem;
+            background: rgba(0, 224, 198, 0.05);
+            border: 1px solid rgba(0, 224, 198, 0.1);
+            border-left: 3px solid var(--teal);
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav li {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-nav li:hover,
+        .sidebar-nav li.active {
+            background: rgba(0, 224, 198, 0.1);
+            color: var(--teal);
+        }
+
+        .main-area {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .guardian-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+            height: calc(100vh - 120px);
+        }
+
+        #map-container {
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+            background: #0d1117;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .timeline-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border-glass);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+        }
+
+        .event-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--teal);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .event-card.alert {
+            border-left-color: var(--red-glow);
+            background: rgba(255, 77, 109, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spa-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                🛡️ Guardian<span style="color:var(--teal)">+</span>
+            </div>
+
+            <div class="user-profile">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Monitoring Session:</div>
+                <div id="nav-user-name" style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">--
+                </div>
+                <div id="active-protection"
+                    style="font-size: 0.75rem; color: var(--teal); font-weight: bold; margin-top: 5px;">SHIELD ACTIVE
+                </div>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li class="active">🏠 Monitoring Suite</li>
+                <li>🗺️ History Logs</li>
+                <li>⚙️ Alert Settings</li>
+                <li style="margin-top: auto;" id="logout-btn">🚪 Terminate Link</li>
+            </ul>
+        </aside>
+
+        <main class="main-area">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Live Oversight Control</h2>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <div id="last-ping" style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);">
+                        LAST
+                        PING: --</div>
+                    <div class="status-badge success" id="uplink-status">UPLINK STABLE</div>
+                    <button class="btn btn-secondary" onclick="window.openInMaps()"
+                        style="padding: 5px 12px; font-size: 0.8rem;">Open in G-Maps</button>
+                </div>
+            </div>
+
+            <div class="guardian-grid">
+                <!-- Timeline -->
+                <div class="timeline-container">
+                    <h3 style="margin-top: 0; color: var(--teal); font-size: 1rem; text-transform: uppercase;">Incident
+                        Timeline</h3>
+                    <div id="timeline-events-container" style="display: flex; flex-direction: column; gap: 10px;">
+                        <p style="color: var(--text-muted); text-align: center; margin-top: 2rem;">Awaiting encrypted
+                            data...</p>
+                    </div>
+                </div>
+
+                <!-- Map -->
+                <div id="map-container">
+                    <div id="map"></div>
+                    <div id="floating-status"
+                        style="position: absolute; top: 20px; right: 20px; z-index: 1000; background: rgba(13,11,30,0.9); padding: 15px; border-radius: 12px; border: 1px solid var(--border-teal);">
+                        <div style="color: var(--teal); font-weight: 800; margin-bottom: 5px;">PROTECTED SUBJECT</div>
+                        <div id="subject-name" style="font-size: 1.2rem; font-weight: 900; color: #fff;">--</div>
+                        <div id="subject-status" style="font-size: 0.8rem; color: var(--teal); margin-top: 5px;">SAFE
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- GUARDIAN EMERGENCY ALERT BANNER -->
+    <div id="guardian-alert-banner" style="display:none; position:fixed; top:0; left:0; right:0; z-index:99990;
+        background: linear-gradient(90deg, #ff003c, #7b0020);
+        color:#fff; padding: 16px 30px;
+        align-items:center; justify-content:space-between;
+        box-shadow: 0 0 50px rgba(255,0,60,0.7); font-weight:800;">
+        <div style="display:flex; align-items:center; gap:16px;">
+            <span style="font-size:2rem; animation: pulse 0.6s infinite;">🚨</span>
+            <div>
+                <div style="font-size:1.2rem; letter-spacing:3px; text-transform:uppercase;">EMERGENCY ACTIVE</div>
+                <div id="guardian-victim-name" style="font-size:0.9rem; opacity:0.9; margin-top:2px;">-- is in danger
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; gap:30px; align-items:center;">
+            <div style="text-align:center;">
+                <div style="font-size:0.65rem; opacity:0.7;">RESPONSE TIME</div>
+                <div id="guardian-timer" data-emergency-timer
+                    style="font-size:1.6rem; font-family:monospace; letter-spacing:2px;">00:00:00</div>
+            </div>
+            <div id="guardian-live-coords"
+                style="font-family:monospace; font-size:0.8rem; opacity:0.8; text-align:right;">
+                LAT: --<br>LNG: --
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script type="module">
+        import { logoutUser, getCurrentUser } from './js/auth.js';
+        import { onDataChange, getData } from './js/localRTDB.js';
+        import { getEmergencyState, startHardwarePolling } from './js/hardwareTrigger.js';
+
+        // Start Centralized Backend Polling
+        startHardwarePolling();
+
+        // Session
+        const user = getCurrentUser();
+        if (!user || user.role !== 'guardian') {
+            window.location.replace('login.html');
+        } else {
+            document.getElementById('nav-user-name').innerText = user.name || "Guardian";
+        }
+
+        document.getElementById('logout-btn').onclick = logoutUser;
+
+        import { initSafetyEngine } from './js/safetyEngine.js';
+
+        // Map setup
+        const map = L.map('map', { zoomControl: false }).setView([12.93, 77.53], 16);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        initSafetyEngine(map);
+        setTimeout(() => map.invalidateSize(), 150);
+
+        let userMarker = null;
+        let userCircle = null;
+        let userTrail = L.polyline([], {
+            color: '#00E0C6',
+            weight: 4,
+            opacity: 0.8,
+            dashArray: '10, 10',
+            lineJoin: 'round'
+        }).addTo(map);
+
+        const createTacticalMarker = (lat, lng) => {
+            const color = '#FF4D6D';
+            const shadowColor = 'rgba(255, 77, 109, 0.5)';
+            return L.marker([lat, lng], {
+                icon: L.divIcon({
+                    html: `<div style="width: 16px; height: 16px; background: ${color}; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 15px 5px ${shadowColor}; animation: pulse 0.8s infinite;"></div>`,
+                    className: '',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                }),
+                zIndexOffset: 1000
+            });
+        };
+
+        window.openInMaps = () => {
+            const data = getData();
+            const active = Object.values(data.emergencies).find(e => e.status === 'active');
+            if (active && active.location) {
+                window.open(`https://www.google.com/maps?q=${active.location.lat},${active.location.lng}`, '_blank');
+            } else {
+                alert("No active location data available.");
+            }
+        };
+
+        onDataChange((data) => {
+            const actives = Object.values(data.emergencies).filter(e => e.status === 'active');
+            const timeline = data.timeline;
+
+            if (actives.length > 0) {
+                const victim = actives[0];
+                document.getElementById('subject-name').innerText = victim.userName;
+                document.getElementById('last-ping').innerText = "LAST PING: " + new Date(victim.timestamp || Date.now()).toLocaleTimeString();
+
+                if (victim.location) {
+                    const pos = [victim.location.lat, victim.location.lng];
+                    if (!userMarker) {
+                        userMarker = L.marker(pos).addTo(map);
+                        userCircle = L.circle(pos, { radius: 100, color: '#00E0C6' }).addTo(map);
+                        map.setView(pos, 16);
+                    } else {
+                        userMarker.setLatLng(pos);
+                        userCircle.setLatLng(pos);
+                        map.panTo(pos);
+                    }
+                }
+
+                // Timeline update
+                const container = document.getElementById('timeline-events-container');
+                container.innerHTML = '';
+                const events = timeline.filter(ev => ev.emergencyId === victim.id).reverse();
+
+                if (events.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">System monitoring started. No breaches.</p>';
+                } else {
+                    events.forEach(ev => {
+                        const div = document.createElement('div');
+                        div.className = 'event-card' + (ev.event.includes('Risk') ? ' alert' : '');
+                        div.innerHTML = `
+                            <div style="font-weight: bold; color: var(--teal); margin-bottom: 5px;">${new Date(ev.timestamp).toLocaleTimeString()}</div>
+                            <div style="color: #fff; font-weight: 500;">${ev.event}</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">${ev.details}</div>
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+            } else {
+                document.getElementById('subject-name').innerText = "NO ACTIVE UNIT";
+                document.getElementById('uplink-status').className = 'status-badge info';
+                document.getElementById('uplink-status').innerText = 'SCANNING...';
+            }
+        });
+
+        // === HARDWARE EMERGENCY INTEGRATION ===
+        const guardianBanner = document.getElementById('guardian-alert-banner');
+        const guardianVictimEl = document.getElementById('guardian-victim-name');
+        const guardianCoordsEl = document.getElementById('guardian-live-coords');
+
+        function showGuardianAlert(state) {
+            guardianBanner.style.display = 'flex';
+            document.body?.classList.add('emergency-mode');
+            if (guardianVictimEl) guardianVictimEl.innerText = (state.userName || 'User') + ' is in danger!';
+            if (guardianCoordsEl && state.lat) {
+                guardianCoordsEl.innerHTML = `LAT: ${state.lat.toFixed(5)}<br>LNG: ${state.lng.toFixed(5)}`;
+                map.setView([state.lat, state.lng], 16);
+
+                // Update Movement Trail
+                if (state.location_history) {
+                    const latlngs = state.location_history.map(pt => [pt.lat, pt.lng]);
+                    userTrail.setLatLngs(latlngs);
+                }
+
+                if (!userMarker) {
+                    userMarker = createTacticalMarker(state.lat, state.lng).addTo(map);
+                    userCircle = L.circle([state.lat, state.lng], { radius: 150, color: '#ff003c', fillOpacity: 0.2 }).addTo(map);
+                } else {
+                    userMarker.setLatLng([state.lat, state.lng]);
+                    userCircle.setLatLng([state.lat, state.lng]);
+                }
+            }
+        }
+
+        function hideGuardianAlert() {
+            guardianBanner.style.display = 'none';
+            document.getElementById('guardian-timer').innerText = '00:00:00';
+        }
+
+        // Check existing state on load
+        const guardianExisting = getEmergencyState();
+        if (guardianExisting?.active) showGuardianAlert(guardianExisting);
+
+        window.addEventListener('emergencyActivated', (e) => showGuardianAlert(e.detail));
+        window.addEventListener('emergencyLocationUpdated', (e) => showGuardianAlert(e.detail));
+        window.addEventListener('emergencyResolved', () => hideGuardianAlert());
+        window.addEventListener('emergencyTick', (e) => {
+            const t = document.getElementById('guardian-timer');
+            if (t) t.innerText = e.detail.formatted;
+        });
+    </script>
+</body>
+
+</html>

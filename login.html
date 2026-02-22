@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HerGuardian+ — Role-Based Secure Access Portal">
+    <title>Secure Login | HerGuardian+</title>
+    <link rel="stylesheet" href="css/theme.css?v=2">
+    <style>
+        .login-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 2rem;
+        }
+
+        .role-selector-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .role-selector-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--teal);
+            box-shadow: 0 0 25px var(--teal-glow);
+        }
+
+        .role-selector-card.selected {
+            background: var(--teal-dim);
+            border-color: var(--teal);
+            box-shadow: 0 0 30px var(--teal-glow);
+        }
+
+        .role-card-icon {
+            font-size: 3rem;
+        }
+
+        .role-card-title {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        #login-form-container {
+            width: 100%;
+            max-width: 420px;
+            display: none;
+            /* Hidden initially */
+            animation: fadeInUp 0.5s ease both;
+        }
+
+        .auth-container {
+            max-width: 1000px;
+        }
+    </style>
+</head>
+
+<body class="auth-body">
+    <div class="auth-container" style="flex-direction: column;">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <img src="logo.png" alt="Logo" style="width: 120px; margin-bottom: 1rem;">
+            <h1 class="auth-title">Select Your Role</h1>
+            <p class="auth-subtitle">Choose your access portal to continue</p>
+        </div>
+
+        <div class="login-grid">
+            <div class="role-selector-card" onclick="selectRole('user', this)">
+                <span class="role-card-icon">👩</span>
+                <span class="role-card-title">User</span>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Personal safety & SOS</p>
+            </div>
+            <div class="role-selector-card" onclick="selectRole('guardian', this)">
+                <span class="role-card-icon">🛡️</span>
+                <span class="role-card-title">Guardian</span>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Monitor and protected</p>
+            </div>
+            <div class="role-selector-card" onclick="selectRole('police', this)">
+                <span class="role-card-icon">👮</span>
+                <span class="role-card-title">Police</span>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Regional command & response</p>
+            </div>
+        </div>
+
+        <div id="login-form-container" class="glass-card" style="padding: 2.5rem;">
+            <h2 id="form-role-title"
+                style="text-align: center; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 2px;">LOGIN
+            </h2>
+            <!-- Demo credentials hint -->
+            <div id="credentials-hint"
+                style="display:none; background: rgba(0,224,198,0.08); border: 1px solid rgba(0,224,198,0.3); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 1.5rem; color: var(--teal); text-align: center;">
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-input" required placeholder="name@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" required placeholder="••••••••">
+                </div>
+
+                <div id="error-message"
+                    style="color: #FF4D6D; margin-bottom: 1rem; font-size: 0.875rem; text-align: center; display: none; background: rgba(255,77,109,0.1); padding: 0.7rem; border-radius: 8px; border: 1px solid rgba(255,77,109,0.2);">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">Login to Dashboard</button>
+            </form>
+
+            <div id="loading" style="display: none; text-align: center; margin-top: 1.5rem; color: var(--text-muted);">
+                <span style="color: var(--teal);">⟳</span> Authenticating...
+            </div>
+        </div>
+
+        <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-top: 2rem;">
+            New to the platform? <a href="register.html"
+                style="color: var(--teal); font-weight: 600; text-decoration: none;">Register Now</a>
+        </p>
+    </div>
+
+    <script type="module" src="js/auth.js"></script>
+    <script type="module">
+        import { loginUser, getFriendlyErrorMessage } from './js/auth.js';
+
+        let selectedRole = null;
+
+        window.selectRole = function (role, element) {
+            selectedRole = role;
+
+            // UI Update
+            document.querySelectorAll('.role-selector-card').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+
+            const container = document.getElementById('login-form-container');
+            container.style.display = 'block';
+            document.getElementById('form-role-title').innerText = role.toUpperCase() + " PORTAL LOGIN";
+
+            // Auto-fill demo credentials
+            const creds = {
+                user: { email: 'user1@herguardian.com', password: 'User123' },
+                guardian: { email: 'guardian1@herguardian.com', password: 'Guardian123' },
+                police: { email: 'police1@herguardian.com', password: 'Police123' }
+            };
+            if (creds[role]) {
+                document.getElementById('email').value = creds[role].email;
+                document.getElementById('password').value = creds[role].password;
+            }
+
+            // Update hint
+            const hintEl = document.getElementById('credentials-hint');
+            if (hintEl && creds[role]) {
+                hintEl.innerHTML = `
+                    <span style="font-size:0.95rem;">Demo Credentials Auto-Filled</span><br>
+                    <span style="font-size:0.8rem; opacity:0.8;">${creds[role].email}</span>
+                `;
+                hintEl.style.display = 'block';
+            }
+
+            // Scroll to form
+            setTimeout(() => {
+                container.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        };
+
+        const form = document.getElementById('login-form');
+        const errorDiv = document.getElementById('error-message');
+        const loading = document.getElementById('loading');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            errorDiv.style.display = 'none';
+            loading.style.display = 'block';
+
+            try {
+                // We use the email/password from the form
+                // In a real app we might validate role too, but here auth.js handles user role mapping
+                await loginUser(document.getElementById('email').value, document.getElementById('password').value);
+            } catch (err) {
+                loading.style.display = 'none';
+                errorDiv.innerText = getFriendlyErrorMessage(err);
+                errorDiv.style.display = 'block';
+            }
+        };
+    </script>
+</body>
+
+</html>

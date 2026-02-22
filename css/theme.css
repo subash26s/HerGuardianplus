@@ -1,0 +1,894 @@
+/* ============================================================
+   HerGuardian+ - Dark Futuristic Safety Theme
+   Deep Purple, Indigo, Midnight Blue
+   Teal/Cyan Accents, Glassmorphism, Neon Glows
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* --- CSS Variables --- */
+:root {
+    /* Core Palette */
+    --bg-deep: #0D0B1E;
+    --bg-mid: #12103A;
+    --bg-surface: #1A1640;
+    --bg-card: rgba(28, 24, 60, 0.65);
+
+    /* Accents */
+    --teal: #00E0C6;
+    --teal-dim: rgba(0, 224, 198, 0.15);
+    --teal-glow: rgba(0, 224, 198, 0.35);
+    --purple: #7C4DFF;
+    --purple-dim: rgba(124, 77, 255, 0.2);
+    --purple-glow: rgba(124, 77, 255, 0.4);
+    --red-glow: #FF4D6D;
+    --red-dim: rgba(255, 77, 109, 0.2);
+
+    /* Text */
+    --text-primary: #F0EEFF;
+    --text-secondary: #A89CC8;
+    --text-muted: #6B5E8A;
+
+    /* Borders */
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --border-teal: rgba(0, 224, 198, 0.3);
+    --border-purple: rgba(124, 77, 255, 0.35);
+
+    /* Backwards compat for old refs */
+    --primary-blue: #7C4DFF;
+    --danger-red: #FF4D6D;
+    --white: #F0EEFF;
+    --dark-text: #F0EEFF;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --light-blue: rgba(0, 224, 198, 0.1);
+}
+
+/* --- Reset --- */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* --- Base --- */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', 'Space Grotesk', sans-serif;
+    background: var(--bg-deep);
+    background-image:
+        radial-gradient(ellipse 80% 60% at 20% 0%, rgba(124, 77, 255, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(0, 224, 198, 0.12) 0%, transparent 60%);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Floating particles layer — purely decorative */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+        radial-gradient(1px 1px at 20% 15%, rgba(0, 224, 198, 0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 30%, rgba(124, 77, 255, 0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 70%, rgba(0, 224, 198, 0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 80%, rgba(124, 77, 255, 0.3) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 90% 60%, rgba(0, 224, 198, 0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 40% 90%, rgba(255, 77, 109, 0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* --- Typography --- */
+h1,
+h2,
+h3,
+h4,
+h5 {
+    color: var(--text-primary);
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* --- Glass Card Mixin --- */
+.glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+/* ============================================================
+   LANDING PAGE
+   ============================================================ */
+.landing-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    z-index: 1;
+}
+
+.role-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-glass);
+    padding: 0.8rem;
+    border-radius: 12px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.role-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--teal-dim);
+}
+
+input[type="radio"]:checked+.role-btn {
+    background: var(--teal-dim);
+    border-color: var(--teal);
+    color: var(--teal);
+    box-shadow: 0 0 15px var(--teal-glow);
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 4rem;
+    animation: fadeInDown 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero .logo {
+    font-size: 4rem;
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 24px rgba(0, 224, 198, 0.4));
+    margin-bottom: 1rem;
+}
+
+.hero .tagline {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+}
+
+.role-selection {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: 380px;
+    animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    position: relative;
+    z-index: 1;
+}
+
+/* Role entry cards */
+.role-card {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.4rem 1.8rem;
+    border-radius: 18px;
+    text-decoration: none;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 1.05rem;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.role-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--teal-dim), var(--purple-dim));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.role-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: var(--border-teal);
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.4),
+        0 0 20px var(--teal-glow);
+    color: var(--teal);
+}
+
+.role-card:hover::before {
+    opacity: 1;
+}
+
+.role-card .role-icon {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.role-card span {
+    position: relative;
+    z-index: 1;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.9rem 1.5rem;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.btn:hover::after {
+    opacity: 1;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.btn-large {
+    width: 100%;
+    padding: 1.1rem;
+    font-size: 1.05rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--purple) 0%, #5B2FE0 100%);
+    color: #fff;
+    box-shadow: 0 4px 20px var(--purple-glow);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 6px 30px rgba(124, 77, 255, 0.6);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--teal);
+    border: 1.5px solid var(--border-teal);
+}
+
+.btn-secondary:hover {
+    background: var(--teal-dim);
+    box-shadow: 0 0 18px var(--teal-glow);
+}
+
+.btn-tertiary {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    border: 1px solid var(--border-glass);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #FF4D6D 0%, #C9184A 100%);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255, 77, 109, 0.4);
+}
+
+.btn-danger:hover {
+    box-shadow: 0 6px 30px rgba(255, 77, 109, 0.6);
+}
+
+/* --- SOS Button --- */
+.btn-sos {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    font-size: 2.2rem;
+    font-weight: 900;
+    flex-direction: column;
+    line-height: 1.2;
+    border: 4px solid rgba(255, 77, 109, 0.6);
+    animation: sosPulse 2s infinite;
+    background: radial-gradient(circle, #FF4D6D 0%, #C9184A 100%);
+    box-shadow:
+        0 0 30px rgba(255, 77, 109, 0.5),
+        0 0 60px rgba(255, 77, 109, 0.3),
+        inset 0 2px 10px rgba(255, 255, 255, 0.1);
+    letter-spacing: 1px;
+}
+
+.btn-sos:hover {
+    transform: scale(1.06);
+    box-shadow:
+        0 0 50px rgba(255, 77, 109, 0.7),
+        0 0 100px rgba(255, 77, 109, 0.4);
+}
+
+.active-sos {
+    background: radial-gradient(circle, #ff1744 0%, #b71c1c 100%) !important;
+    border-color: #ff1744 !important;
+    animation: sosPulseActive 0.8s infinite !important;
+    box-shadow:
+        0 0 60px rgba(255, 23, 68, 0.8),
+        0 0 120px rgba(255, 23, 68, 0.5) !important;
+}
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 5%;
+    background: rgba(13, 11, 30, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-glass);
+    position: sticky;
+    top: 0;
+    z-index: 500;
+}
+
+.navbar .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--teal), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.navbar .badge {
+    font-size: 0.7rem;
+    background: var(--teal-dim);
+    color: var(--teal);
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    border: 1px solid var(--border-teal);
+    font-weight: 700;
+    letter-spacing: 1px;
+    -webkit-text-fill-color: var(--teal);
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--teal);
+    text-shadow: 0 0 10px var(--teal-glow);
+}
+
+/* Police nav — same glass style */
+.police-nav {
+    background: rgba(13, 11, 30, 0.9);
+}
+
+.police-nav .logo,
+.police-nav .nav-links a {
+    color: var(--text-secondary);
+}
+
+/* ============================================================
+   PORTAL LAYOUT
+   ============================================================ */
+.portal-container {
+    padding: 2rem 4%;
+    max-width: 1500px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.portal-container h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1.8rem;
+    background: linear-gradient(90deg, var(--text-primary), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Dashboard Grids */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.police-grid {
+    grid-template-columns: 280px 1fr 300px;
+}
+
+/* ============================================================
+   PANELS (Glass Cards)
+   ============================================================ */
+.action-panel,
+.alerts-panel,
+.resources-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 2rem;
+    border-radius: 20px;
+    border: 1px solid var(--border-glass);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.action-panel:hover {
+    border-color: var(--border-purple);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--purple-dim);
+}
+
+.alerts-panel,
+.resources-panel {
+    align-items: flex-start;
+}
+
+.alerts-panel:hover,
+.resources-panel:hover {
+    border-color: var(--border-teal);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--teal-dim);
+}
+
+.alerts-panel h3,
+.resources-panel h3 {
+    margin-bottom: 1.2rem;
+    width: 100%;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--teal);
+    border-bottom: 1px solid var(--border-teal);
+    padding-bottom: 0.75rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.alerts-panel h4,
+.resources-panel h4 {
+    color: var(--text-secondary) !important;
+    border-bottom: 1px solid var(--border-glass) !important;
+}
+
+.alerts-panel ul,
+.resources-panel ul {
+    list-style: none;
+    width: 100%;
+}
+
+.alert-item {
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    margin-bottom: 0.6rem;
+    border-left: 3px solid var(--red-glow);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.alert-item:hover {
+    background: rgba(255, 77, 109, 0.1);
+    border-left-color: var(--red-glow);
+    color: var(--text-primary);
+    box-shadow: 0 0 12px rgba(255, 77, 109, 0.2);
+}
+
+/* ============================================================
+   MAP CONTAINER
+   ============================================================ */
+.map-container {
+    border-radius: 20px;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-teal);
+    box-shadow:
+        0 0 0 1px rgba(0, 224, 198, 0.08),
+        0 8px 40px rgba(0, 0, 0, 0.5),
+        0 0 30px rgba(0, 224, 198, 0.08);
+    overflow: hidden;
+    background: #0d1117;
+    position: relative;
+    transition: box-shadow 0.4s;
+}
+
+.map-container:hover {
+    box-shadow:
+        0 0 0 1px rgba(0, 224, 198, 0.15),
+        0 8px 50px rgba(0, 0, 0, 0.6),
+        0 0 50px rgba(0, 224, 198, 0.12);
+}
+
+/* Emergency Active aura */
+.map-emergency-active {
+    border-color: var(--red-glow) !important;
+    box-shadow:
+        0 0 0 1px rgba(255, 77, 109, 0.3),
+        0 8px 40px rgba(0, 0, 0, 0.6),
+        0 0 60px rgba(255, 77, 109, 0.25) !important;
+    animation: mapAura 2s ease-in-out infinite;
+}
+
+.placeholder-text {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+/* ============================================================
+   AUTH PAGE (Login)
+   ============================================================ */
+.auth-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-container {
+    background: rgba(26, 22, 64, 0.8);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    padding: 2.8rem 2.5rem;
+    border-radius: 24px;
+    border: 1px solid var(--border-glass);
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        0 0 40px rgba(124, 77, 255, 0.1);
+    width: 100%;
+    max-width: 420px;
+    animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.auth-title {
+    font-size: 2rem;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 0.3rem;
+    background: linear-gradient(135deg, var(--teal), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-glass);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    outline: none;
+}
+
+.form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0, 224, 198, 0.12), 0 0 16px rgba(0, 224, 198, 0.1);
+}
+
+/* ============================================================
+   STATUS BADGES & CHIPS
+   ============================================================ */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    margin: 0.2rem;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.error {
+    background: rgba(255, 77, 109, 0.15);
+    color: #FF4D6D;
+    border: 1px solid rgba(255, 77, 109, 0.3);
+}
+
+.status-badge.warning {
+    background: rgba(251, 191, 36, 0.1);
+    color: #FBBF24;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.status-badge.success {
+    background: rgba(0, 224, 198, 0.1);
+    color: var(--teal);
+    border: 1px solid var(--border-teal);
+}
+
+.status-badge.info {
+    background: rgba(124, 77, 255, 0.1);
+    color: #A78BFA;
+    border: 1px solid rgba(124, 77, 255, 0.3);
+}
+
+/* ============================================================
+   MAP CONTROLS (Guardian)
+   ============================================================ */
+.map-controls {
+    background: var(--bg-card) !important;
+    backdrop-filter: blur(16px);
+    padding: 1.2rem 1.5rem !important;
+    border-radius: 16px !important;
+    border: 1px solid var(--border-glass) !important;
+}
+
+.map-controls p,
+.map-controls a {
+    color: var(--text-secondary) !important;
+}
+
+.map-controls a.btn-secondary {
+    color: var(--teal);
+    border-color: var(--border-teal);
+}
+
+/* ============================================================
+   LOCATION STATUS
+   ============================================================ */
+.location-active {
+    background: rgba(0, 224, 198, 0.1);
+    color: var(--teal);
+    border: 1px solid var(--border-teal);
+    border-radius: 8px;
+}
+
+.location-error {
+    background: rgba(255, 77, 109, 0.1);
+    color: var(--red-glow);
+    border: 1px solid rgba(255, 77, 109, 0.3);
+    border-radius: 8px;
+}
+
+/* ============================================================
+   TIMELINE PANEL
+   ============================================================ */
+#timeline-events-container {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: 12px !important;
+}
+
+/* ============================================================
+   SYSTEM STATUS PANEL (statusMonitor.js)
+   ============================================================ */
+#sys-status-panel {
+    background: rgba(13, 11, 30, 0.92) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--border-teal) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 224, 198, 0.1) !important;
+    font-family: 'Space Grotesk', monospace !important;
+    color: var(--text-secondary) !important;
+    font-size: 11px !important;
+    line-height: 1.8 !important;
+    padding: 12px 14px !important;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .police-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .map-container {
+        min-height: 380px;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero .logo {
+        font-size: 2.8rem;
+    }
+
+    .portal-container {
+        padding: 1.2rem 4%;
+    }
+
+    .portal-container h2 {
+        font-size: 1.4rem;
+    }
+
+    .nav-links {
+        gap: 1rem;
+    }
+
+    .btn-sos {
+        width: 150px;
+        height: 150px;
+        font-size: 1.8rem;
+    }
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sosPulse {
+    0% {
+        box-shadow: 0 0 30px rgba(255, 77, 109, 0.5), 0 0 0 0 rgba(255, 77, 109, 0.5);
+    }
+
+    70% {
+        box-shadow: 0 0 30px rgba(255, 77, 109, 0.5), 0 0 0 28px rgba(255, 77, 109, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 30px rgba(255, 77, 109, 0.5), 0 0 0 0 rgba(255, 77, 109, 0);
+    }
+}
+
+@keyframes sosPulseActive {
+    0% {
+        box-shadow: 0 0 60px rgba(255, 23, 68, 0.8), 0 0 0 0 rgba(255, 23, 68, 0.7);
+        transform: scale(1);
+    }
+
+    50% {
+        box-shadow: 0 0 80px rgba(255, 23, 68, 0.8), 0 0 0 36px rgba(255, 23, 68, 0);
+        transform: scale(1.04);
+    }
+
+    100% {
+        box-shadow: 0 0 60px rgba(255, 23, 68, 0.8), 0 0 0 0 rgba(255, 23, 68, 0);
+        transform: scale(1);
+    }
+}
+
+@keyframes mapAura {
+
+    0%,
+    100% {
+        box-shadow: 0 0 40px rgba(255, 77, 109, 0.2);
+    }
+
+    50% {
+        box-shadow: 0 0 70px rgba(255, 77, 109, 0.4);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% center;
+    }
+
+    100% {
+        background-position: 200% center;
+    }
+}
+
+/* Leaflet map dark mode compatibility */
+.leaflet-container {
+    background: #0d1117 !important;
+    border-radius: 20px;
+}

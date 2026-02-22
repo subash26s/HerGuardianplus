@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="HerGuardian+ — AI-Powered Real-Time Women Safety System. Intelligent Prevention, Instant Response, Connected Protection.">
+    <title>HerGuardian+ | AI Safety Ecosystem</title>
+    <link rel="stylesheet" href="css/theme.css?v=2">
+    <style>
+        .cover-page {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at center, #1a1640 0%, #0d0b1e 100%);
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        .cover-logo {
+            width: 280px;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 0 30px rgba(0, 224, 198, 0.3));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .cover-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--teal) 0%, var(--purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cover-tagline {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .cover-subline {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .enter-btn {
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 800;
+            box-shadow: 0 0 30px var(--teal-glow);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+
+            100% {
+                transform: translateY(0);
+            }
+        }
+
+        /* Ambient glows */
+        .glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: var(--teal-glow);
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="glow" style="top: -100px; left: -100px;"></div>
+    <div class="glow" style="bottom: -100px; right: -100px; background: var(--purple-glow);"></div>
+
+    <div class="cover-page">
+        <img src="logo.png" alt="HerGuardian+ Logo" class="cover-logo">
+
+        <h1 class="cover-title">HerGuardian+</h1>
+        <p class="cover-tagline">AI-Powered Real-Time Women Safety System</p>
+        <p class="cover-subline">Intelligent Prevention • Instant Response • Connected Protection</p>
+
+        <a href="login.html" class="btn btn-primary enter-btn">
+            Enter Platform &nbsp; →
+        </a>
+    </div>
+
+    <script type="module" src="js/auth.js"></script>
+</body>
+
+</html>

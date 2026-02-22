@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HerGuardian+ User Dashboard — Real-time tracking and emergency SOS control.">
+    <title>User Portal | HerGuardian+</title>
+    <link rel="stylesheet" href="css/theme.css?v=2">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            /* Prevent body scroll in SPA */
+        }
+
+        .spa-layout {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: rgba(13, 11, 30, 0.95);
+            border-right: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-profile {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav li {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-nav li:hover,
+        .sidebar-nav li.active {
+            background: var(--teal-dim);
+            color: var(--teal);
+        }
+
+        .sidebar-nav li.nav-emergency {
+            color: var(--red-glow);
+            margin-top: auto;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-nav li.nav-emergency:hover,
+        .sidebar-nav li.nav-emergency.active {
+            background: rgba(255, 77, 109, 0.1);
+            border: 1px solid var(--red-dim);
+        }
+
+        /* MAIN AREA */
+        .main-area {
+            flex-grow: 1;
+            background: var(--bg-color);
+            position: relative;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .tab-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* SCORES & CARDS */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .safety-score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin: 1.5rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            border: 8px solid var(--teal-dim);
+            box-shadow: 0 0 20px var(--teal-glow);
+            color: var(--teal);
+            transition: all 0.5s ease;
+        }
+
+        .status-ready {
+            color: var(--teal);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .status-emergency {
+            color: var(--red-glow);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: pulse 1s infinite;
+        }
+
+        /* MULTI-PURPOSE MAP CONTAINER */
+        #global-map-container {
+            width: 100%;
+            height: 500px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+            overflow: hidden;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(13, 11, 30, 0.9);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-glass);
+            z-index: 1000;
+        }
+
+        /* EMERGENCY OVERRIDES */
+        body.emergency-mode {
+            background: radial-gradient(circle at center, #2a0b16 0%, #0d0b1e 100%);
+        }
+
+        body.emergency-mode::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            border: 10px solid var(--red-glow);
+            pointer-events: none;
+            z-index: 9999;
+            animation: borderPulse 1.5s infinite;
+        }
+
+        .emergency-active-ui {
+            border: 2px solid var(--red-glow) !important;
+            box-shadow: 0 0 50px rgba(255, 77, 109, 0.4) !important;
+        }
+
+        /* SIMULATION HUD STYLES */
+        .sim-hud {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 260px;
+            background: rgba(13, 11, 30, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-glass);
+            border-radius: 15px;
+            z-index: 10000;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sim-hud.minimized {
+            transform: translateY(calc(100% - 50px));
+        }
+
+        .sim-hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .sim-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sim-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .sim-btn:hover {
+            background: rgba(0, 224, 198, 0.1);
+            border-color: var(--teal);
+        }
+
+        .sim-btn.danger:hover {
+            background: rgba(255, 77, 109, 0.1);
+            border-color: var(--red-glow);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spa-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                🛡️ HerGuardian<span style="color:var(--teal)">+</span>
+            </div>
+
+            <div class="user-profile">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Welcome,</div>
+                <div id="nav-user-name" style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">--
+                </div>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li id="nav-dashboard" class="active" onclick="window.switchTab('dashboard')">🏠 Dashboard</li>
+                <li id="nav-heatmap" onclick="window.switchTab('heatmap')">🗺️ AI Heatmap</li>
+                <li id="nav-route" onclick="window.switchTab('route')">🛣️ Smart Route</li>
+                <li id="nav-night" onclick="window.switchTab('night')">🌙 Night Alert</li>
+                <br>
+                <li id="nav-emergency" class="nav-emergency" onclick="window.switchTab('emergency')">🚨 Emergency Mode
+                </li>
+                <li id="nav-logout" style="margin-top: 2rem;"
+                    onclick="document.getElementById('logout-btn-hidden').click()">🚪 Logout</li>
+            </ul>
+        </aside>
+
+        <!-- MAIN APP AREA -->
+        <main class="main-area">
+
+            <!-- 1. DASHBOARD SECION -->
+            <section id="tab-dashboard" class="tab-section active">
+                <h2 style="margin-bottom: 1.5rem;">Safety Overview</h2>
+                <div class="grid-layout">
+                    <!-- Status Card -->
+                    <div class="glass-card status-card" id="main-status-card"
+                        style="text-align: center; padding: 2rem;">
+                        <h3 style="margin-bottom: 0.5rem; border: none; padding: 0;">Protection Status</h3>
+                        <div id="status-text" class="status-ready">READY (SAFE ZONE)</div>
+                        <div class="safety-score-circle" id="score-circle">--%</div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Current Local Safety Score</p>
+                    </div>
+
+                    <!-- Telemetry & Quick Action -->
+                    <div class="glass-card"
+                        style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem;">
+                        <button class="btn btn-sos" id="sos-btn-quick" onclick="window.switchTab('emergency')">
+                            SOS
+                        </button>
+                        <div class="status-badge info" id="gps-status-badge"
+                            style="margin-top: 1.5rem; width: 100%; justify-content: center;">
+                            📍 Scanning GPS...
+                        </div>
+                        <div style="margin-top: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.85rem;"
+                            id="live-coords-display">
+                            Lat: -- <br> Lng: --
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Log -->
+                <div class="glass-card">
+                    <h3>Recent Activity Log</h3>
+                    <div id="dashboard-timeline" style="max-height: 200px; overflow-y: auto; padding-right: 10px;">
+                        <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; margin-top: 1rem;">
+                            No recent activities logged.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. AI HEATMAP SECTION -->
+            <section id="tab-heatmap" class="tab-section">
+                <h2 style="margin-bottom: 1.5rem;">Live AI Safety Heatmap</h2>
+                <div class="glass-card" style="padding: 1rem;">
+                    <!-- Map Mount Point 1 -->
+                    <div id="heatmap-map-mount" style="width: 100%; height: 550px;"></div>
+                </div>
+            </section>
+
+            <!-- 3. SMART ROUTE SECTION -->
+            <section id="tab-route" class="tab-section">
+                <h2 style="margin-bottom: 1.5rem;">Smart Route Advisor</h2>
+                <div class="grid-layout" style="grid-template-columns: 300px 1fr;">
+
+                    <div class="glass-card" style="height: fit-content;">
+                        <h3>Destination</h3>
+                        <input type="text" placeholder="Enter destination..." class="form-input"
+                            style="margin-bottom: 1rem;">
+                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;"
+                            onclick="if(window.MapController) window.MapController.simulateSafeRoute()">Analyze
+                            Routes</button>
+
+                        <div
+                            style="padding: 1rem; background: rgba(255,100,100,0.1); border-left: 3px solid var(--red-glow); margin-bottom: 1rem;">
+                            <strong style="color: var(--red-glow);">Route A (Shortest)</strong>
+                            <p style="font-size: 0.8rem; margin: 5px 0 0 0;">Passes through High Risk Cell. High crime
+                                report probability.</p>
+                        </div>
+                        <div
+                            style="padding: 1rem; background: rgba(0,224,198,0.1); border-left: 3px solid var(--teal);">
+                            <strong style="color: var(--teal);">Route B (Safest AI)</strong>
+                            <p style="font-size: 0.8rem; margin: 5px 0 0 0;">+4 mins. Bypasses dark alleys. Recommended.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="padding: 1rem;">
+                        <!-- Map Mount Point 2 -->
+                        <div id="route-map-mount" style="width: 100%; height: 500px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. NIGHT ALERT SECTION -->
+            <section id="tab-night" class="tab-section">
+                <h2 style="margin-bottom: 1.5rem;">Night Alert Intelligence</h2>
+                <div class="grid-layout">
+                    <div class="glass-card" id="night-card" style="border-left: 4px solid var(--text-muted);">
+                        <h3>Current Time Assessment</h3>
+                        <h1 style="font-size: 3rem; margin: 1rem 0;" id="current-time-display">--:--</h1>
+                        <p id="night-status-body" style="color: var(--text-secondary); line-height: 1.6;">
+                            Analyzing chronometric risk factors...
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. EMERGENCY MODE SECTION -->
+            <section id="tab-emergency" class="tab-section">
+                <h2 style="margin-bottom: 1.5rem; color: var(--red-glow);">🚨 Critical Emergency Control</h2>
+
+                <div class="grid-layout" style="grid-template-columns: 300px 1fr;">
+                    <div class="glass-card"
+                        style="height: fit-content; text-align: center; border-color: var(--red-dim);">
+                        <button class="btn btn-sos active" id="sos-btn-main" style="margin: 0 auto; display: block;"
+                            onclick="triggerSOSManually()">
+                            TRIGGER SOS
+                        </button>
+
+                        <div id="emergency-loc-status" class="status-badge error"
+                            style="display: none; margin-top: 1.5rem; width: 100%; justify-content: center; background: rgba(255, 77, 109, 0.2);">
+                            Awaiting Signal...
+                        </div>
+
+                        <button class="btn btn-secondary btn-large" id="resolve-sos-btn"
+                            style="display: none; margin-top: 1.5rem; border-color: var(--teal); color: var(--teal); width: 100%;">
+                            Resolve Emergency
+                        </button>
+
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 1rem;">Activating SOS will
+                            alert all connected Guardians and nearby Police instantly.</p>
+                    </div>
+
+                    <div class="glass-card" style="padding: 1rem;">
+                        <!-- Map Mount Point 3 -->
+                        <div id="emergency-map-mount" style="width: 100%; height: 500px;"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- The actual global map container that moves between tabs -->
+    <div style="display: none;">
+        <div id="global-map-container">
+            <div id="map"></div>
+            <div class="legend">
+                <div style="font-weight: bold; margin-bottom: 5px;">Risk Legend</div>
+                <div><span
+                        style="display:inline-block; width:12px; height:12px; background:#ef4444; margin-right:5px;"></span>
+                    High</div>
+                <div><span
+                        style="display:inline-block; width:12px; height:12px; background:#f97316; margin-right:5px;"></span>
+                    Medium</div>
+                <div><span
+                        style="display:inline-block; width:12px; height:12px; background:#22c55e; margin-right:5px;"></span>
+                    Low</div>
+            </div>
+
+            <div id="floating-location-card"
+                style="position: absolute; top: 15px; right: 15px; z-index: 1000; background: rgba(13, 11, 30, 0.85); backdrop-filter: blur(10px); padding: 12px; border-radius: 12px; border: 1px solid var(--border-glass); font-size: 0.8rem; display: none;">
+                <div style="color: var(--teal); font-weight: bold; margin-bottom: 5px;">LIVE TELEMETRY</div>
+                <div>LAT: <span id="loc-lat">--</span></div>
+                <div>LON: <span id="loc-lng">--</span></div>
+                <div>SPD: <span id="loc-spd">0</span></div>
+                <div>ACC: <span id="loc-acc">--</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Logout Trigger -->
+    <a href="#" id="logout-btn-hidden" style="display: none;">Logout</a>
+
+    <!-- HARDWARE EMERGENCY OVERLAY BANNER -->
+    <div id="hw-emergency-banner" style="display:none; position:fixed; top:0; left:0; right:0; z-index:99990;
+        background: linear-gradient(90deg, #ff003c, #900022);
+        color:#fff; padding: 14px 30px;
+        display:none; align-items:center; justify-content:space-between;
+        animation: borderPulse 1.5s infinite; box-shadow: 0 0 40px rgba(255,0,60,0.6); font-weight:700;">
+        <div style="display:flex; align-items:center; gap:16px;">
+            <span style="font-size:1.5rem; animation: pulse 0.8s infinite;">🚨</span>
+            <div>
+                <div style="font-size:1rem; letter-spacing:2px;">HARDWARE SOS ACTIVE</div>
+                <div id="hw-trigger-source" style="font-size:0.7rem; opacity:0.8;">Source: --</div>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:20px;">
+            <div style="text-align:center;">
+                <div style="font-size:0.65rem; opacity:0.7;">RESPONSE TIME</div>
+                <div id="user-response-timer" data-emergency-timer style="font-size:1.5rem; font-family:monospace;">
+                    00:00:00</div>
+            </div>
+            <button onclick="window.resolveEmergency()" style="background:rgba(255,255,255,0.15); border:1px solid #fff;
+                color:#fff; padding:8px 18px; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.9rem;
+                transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.3)'"
+                onmouseout="this.style.background='rgba(255,255,255,0.15)'">
+                ✅ MARK SAFE
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <!-- App Logic -->
+    <script type="module">
+        import { logoutUser, getCurrentUser } from './js/auth.js';
+
+        // 1. Session & Role Check
+        const user = getCurrentUser();
+        if (!user || user.role !== 'user') {
+            window.location.replace('login.html');
+        } else {
+            document.getElementById('nav-user-name').innerText = user.name || "User";
+        }
+
+        // Logout
+        document.getElementById('logout-btn-hidden').addEventListener('click', (e) => {
+            e.preventDefault();
+            logoutUser();
+        });
+
+        // Time Engine for Night Alert Tab
+        setInterval(() => {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const disp = document.getElementById('current-time-display');
+            if (disp) disp.innerText = timeStr;
+
+            const hour = now.getHours();
+            const isNight = hour >= 19 || hour < 6;
+            const nightCard = document.getElementById('night-card');
+            const nightBody = document.getElementById('night-status-body');
+
+            if (isNight) {
+                if (nightCard) nightCard.style.borderLeftColor = 'var(--red-glow)';
+                if (nightBody) nightBody.innerHTML = `
+                    <strong style="color:var(--red-glow)">NIGHT MODE ACTIVE</strong><br><br>
+                    It is currently after 7 PM. Visibility is low and historical incident rates are higher.<br>
+                    The safety engine has automatically applied a <strong>+15% risk penalty</strong> to all regions.<br>
+                    Red Zones will now trigger severe alerts.
+                `;
+            } else {
+                if (nightCard) nightCard.style.borderLeftColor = 'var(--teal)';
+                if (nightBody) nightBody.innerHTML = `
+                    <strong style="color:var(--teal)">DAYTIME MODE</strong><br><br>
+                    Normal safety baseline. No chronological risk penalties are currently active.
+                `;
+            }
+        }, 1000);
+    </script>
+
+    <script>
+        // Tab Switcher Logic
+        window.switchTab = function (tabId) {
+            // Hide all
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.sidebar-nav li').forEach(el => el.classList.remove('active'));
+
+            // Show new
+            document.getElementById('tab-' + tabId).classList.add('active');
+            document.getElementById('nav-' + tabId).classList.add('active');
+
+            // Map Shuffling Logic (Moves the physical map DOM to the active tab)
+            const mapContainer = document.getElementById('global-map-container');
+            const legend = document.querySelector('.legend');
+
+            if (tabId === 'heatmap') {
+                document.getElementById('heatmap-map-mount').appendChild(mapContainer);
+                if (legend && !document.body.classList.contains('emergency-mode')) legend.style.display = 'block';
+            } else if (tabId === 'route') {
+                document.getElementById('route-map-mount').appendChild(mapContainer);
+                if (legend) legend.style.display = 'none';
+            } else if (tabId === 'emergency') {
+                document.getElementById('emergency-map-mount').appendChild(mapContainer);
+                if (legend) legend.style.display = 'none';
+            }
+
+            // Trigger window resize to fix Leaflet gray tile bug after moving DOM node
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+            }, 100);
+        };
+    </script>
+
+    <script type="module" src="js/pwa.js"></script>
+    <script type="module" src="js/map.js"></script>
+    <script type="module" src="js/bluetooth.js"></script>
+    <script type="module" src="js/emergencyEngine.js"></script>
+    <script type="module" src="js/simulationEngine.js"></script>
+
+    <!-- HARDWARE TRIGGER INTEGRATION -->
+    <script type="module">
+        import { activateEmergency, resolveEmergency, simulateHardwareTrigger, getEmergencyState, startHardwarePolling } from './js/hardwareTrigger.js';
+        // Expose globally
+        window.resolveEmergency = resolveEmergency;
+        window.simulateHardwareTrigger = simulateHardwareTrigger;
+        window.activateEmergency = activateEmergency;
+        window.getEmergencyState = getEmergencyState;
+
+        // Initialize ESP32 Listener
+        startHardwarePolling();
+
+        const banner = document.getElementById('hw-emergency-banner');
+        const sourceEl = document.getElementById('hw-trigger-source');
+
+        function showEmergencyUI(state) {
+            banner.style.display = 'flex';
+            document.body.classList.add('emergency-mode');
+            if (sourceEl) sourceEl.innerText = 'Source: ' + (state.triggeredBy || 'Unknown').toUpperCase();
+            // Force switch to emergency tab
+            if (window.switchTab) window.switchTab('emergency');
+
+            // Hide Map Legend
+            const legend = document.querySelector('.legend');
+            if (legend) legend.style.display = 'none';
+        }
+
+        function hideEmergencyUI() {
+            banner.style.display = 'none';
+            document.body.classList.remove('emergency-mode');
+            document.getElementById('user-response-timer').innerText = '00:00:00';
+
+            // Show Map Legend
+            const legend = document.querySelector('.legend');
+            if (legend) legend.style.display = 'block';
+        }
+
+        // On load check if emergency is already active (e.g., page refreshed)
+        const existingState = getEmergencyState();
+        if (existingState?.active) showEmergencyUI(existingState);
+
+        // Respond to same-tab or cross-tab triggers
+        window.addEventListener('emergencyActivated', (e) => showEmergencyUI(e.detail));
+        window.addEventListener('emergencyResolved', () => hideEmergencyUI());
+
+        // Update timer display
+        window.addEventListener('emergencyTick', (e) => {
+            const timerEl = document.getElementById('user-response-timer');
+            if (timerEl) timerEl.innerText = e.detail.formatted;
+        });
+    </script>
+    <!-- SIMULATION CONTROL HUD -->
+    <div class="sim-hud" id="demo-sim-hud">
+        <div class="sim-hud-header" onclick="document.getElementById('demo-sim-hud').classList.toggle('minimized')">
+            <span style="font-weight: 800; font-size: 0.75rem; color: var(--teal); letter-spacing: 1px;">🛠️ SIMULATION
+                HUB</span>
+            <span style="font-size: 0.6rem; opacity: 0.5;">▼</span>
+        </div>
+        <div class="sim-btn-group">
+            <div style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 2px;">ENVIRONMENT</div>
+            <button class="sim-btn" onclick="window.toggleDemoNight()">
+                <span>🌙</span> Toggle Night Mode (Risk Penalty)
+            </button>
+            <div style="font-size: 0.65rem; color: var(--text-muted); margin: 5px 0 2px 0;">MOVEMENT</div>
+            <button class="sim-btn" onclick="window.simulateMove('SAFE_ZONE')">
+                <span>📍</span> Teleport to Safe Zone
+            </button>
+            <button class="sim-btn" onclick="window.simulateMove('RED_ZONE')">
+                <span>⚠</span> Teleport to High Risk Region
+            </button>
+            <div style="font-size: 0.65rem; color: var(--text-muted); margin: 5px 0 2px 0;">HARDWARE</div>
+            <button class="sim-btn danger" onclick="window.simulateHardwareTrigger()">
+                <span>🚨</span> Simulate Guardian Band SOS
+            </button>
+        </div>
+    </div>
+</body>
+
+</html>

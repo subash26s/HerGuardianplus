@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HerGuardian+ - Secure Account Registration">
+    <title>Register | HerGuardian+</title>
+    <link rel="stylesheet" href="css/theme.css?v=2">
+</head>
+
+<body class="auth-body">
+    <div class="auth-container" style="max-width: 500px;">
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-subtitle">Join the safety network within seconds.</p>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label class="form-label">Register As</label>
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <label style="flex: 1; cursor: pointer;">
+                        <input type="radio" name="role" value="user" checked style="display: none;" id="role-user">
+                        <div class="role-btn" onclick="document.getElementById('role-user').click();">User</div>
+                    </label>
+                    <label style="flex: 1; cursor: pointer;">
+                        <input type="radio" name="role" value="guardian" style="display: none;" id="role-guardian">
+                        <div class="role-btn" onclick="document.getElementById('role-guardian').click();">Guardian</div>
+                    </label>
+                    <label style="flex: 1; cursor: pointer;">
+                        <input type="radio" name="role" value="police" style="display: none;" id="role-police">
+                        <div class="role-btn" onclick="document.getElementById('role-police').click();">Police</div>
+                    </label>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="reg-name" class="form-input" required placeholder="Jane Doe">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Age</label>
+                    <input type="number" id="reg-age" class="form-input" required placeholder="21">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="reg-email" class="form-input" required placeholder="jane@example.com">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Location (Area/City)</label>
+                <input type="text" id="reg-area" class="form-input" required placeholder="Manhattan, NY">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="reg-password" class="form-input" required placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" id="reg-confirm" class="form-input" required placeholder="••••••••">
+                </div>
+            </div>
+
+            <div class="form-group"
+                style="margin-top: 1rem; padding: 1.2rem; border: 1px dashed var(--border-teal); border-radius: 12px; background: rgba(0,224,198,0.03);">
+                <label class="form-label"
+                    style="color: var(--teal); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                    🛡️ EMERGENCY CONTACTS
+                </label>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Enter your guardian's
+                    email. We'll link them immediately.</p>
+
+                <div class="form-group">
+                    <label class="form-label">Guardian Email (Required)</label>
+                    <input type="email" id="reg-guardian-1" class="form-input" required
+                        placeholder="guardian1@email.com" style="background: rgba(0,0,0,0.2);">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Guardian Email (Optional)</label>
+                    <input type="email" id="reg-guardian-2" class="form-input" placeholder="guardian2@email.com"
+                        style="background: rgba(0,0,0,0.2);">
+                </div>
+            </div>
+
+            <div id="error-message"
+                style="color: #FF4D6D; margin-bottom: 1rem; font-size: 0.875rem; text-align: center; display: none; background: rgba(255,77,109,0.1); padding: 0.7rem; border-radius: 8px; border: 1px solid rgba(255,77,109,0.2);">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large" style="margin-bottom: 0.9rem;">Complete
+                Registration</button>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+                Already have an account? <a href="login.html"
+                    style="color: var(--teal); font-weight: 600; text-decoration: none;">Login instead</a>
+            </p>
+        </form>
+
+        <div id="loading"
+            style="display: none; text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+            <span style="color: var(--teal); animation: rotate 1s linear infinite; display: inline-block;">⟳</span>
+            Creating your secure vault...
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { registerUser, getFriendlyErrorMessage } from './js/auth.js';
+
+        const form = document.getElementById('register-form');
+        const errorDiv = document.getElementById('error-message');
+        const loading = document.getElementById('loading');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (password !== confirm) {
+                errorDiv.innerText = "Passwords do not match.";
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            errorDiv.style.display = 'none';
+            form.style.display = 'none';
+            loading.style.display = 'block';
+
+            const profile = {
+                name: document.getElementById('reg-name').value,
+                age: document.getElementById('reg-age').value,
+                area: document.getElementById('reg-area').value,
+                role: document.querySelector('input[name="role"]:checked').value,
+                guardians: {
+                    g1: document.getElementById('reg-guardian-1').value,
+                    g2: document.getElementById('reg-guardian-2').value || ""
+                }
+            };
+
+            try {
+                registerUser(document.getElementById('reg-email').value, password, profile);
+                // Redirect handled by central auth observer
+            } catch (err) {
+                loading.style.display = 'none';
+                form.style.display = 'block';
+                errorDiv.innerText = getFriendlyErrorMessage(err);
+                errorDiv.style.display = 'block';
+            }
+        };
+    </script>
+    <style>
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</body>
+
+</html>
